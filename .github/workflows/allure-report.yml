@@ -19,7 +19,7 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Download allure-results from CI run
         uses: actions/download-artifact@v4
@@ -30,7 +30,7 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
 
       - name: Checkout existing gh-pages
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: gh-pages
           path: gh-pages
