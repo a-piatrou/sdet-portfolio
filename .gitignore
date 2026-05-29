@@ -1,0 +1,61 @@
+# Build output
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+
+# Maven
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+nbproject/
+nb-configuration.xml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# Allure
+.allure/
+allure-results/
+allure-report/
+
+# Gatling
+results/
+
+# Spring Boot
+*.original
+application-local.yml
+application-local.yaml
+application-local.properties
+
+# Test data dumps / coverage
+*.exec
+jacoco/
+
+# Appium / mobile
+*.apk.idsig
+appium.log
+
+# Env
+.env
+.env.local

@@ -1,0 +1,98 @@
+name: Performance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'performance-tests/**'
+      - 'sut-library-api/**'
+      - 'pom.xml'
+      - '.github/workflows/performance.yml'
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      simulation:
+        description: 'Fully-qualified simulation class'
+        default: io.github.andreipiatrou.perf.simulations.SmokeSimulation
+        required: true
+      users:
+        description: Virtual users
+        default: '20'
+      duration:
+        description: Steady-state duration (seconds)
+        default: '60'
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gatling:
+    name: Gatling simulation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SIMULATION: ${{ github.event.inputs.simulation || 'io.github.andreipiatrou.perf.simulations.SmokeSimulation' }}
+      USERS: ${{ github.event.inputs.users || '20' }}
+      DURATION: ${{ github.event.inputs.duration || '60' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build SUT
+        run: mvn -B -ntp -pl sut-library-api -am package -DskipTests
+
+      - name: Start SUT in background
+        run: |
+          nohup java -Dserver.port=8080 -jar sut-library-api/target/sut-library-api-*.jar > sut.log 2>&1 &
+          echo "$!" > sut.pid
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/actuator/health | grep -q '"UP"'; then
+              echo "SUT up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::SUT did not become healthy in time"
+          tail -n 200 sut.log
+          exit 1
+
+      - name: Run Gatling simulation
+        run: |
+          mvn -B -ntp -pl performance-tests -Pperf gatling:test \
+            -Dgatling.simulationClass="${SIMULATION}" \
+            -Dperf.baseUrl=http://localhost:8080 \
+            -Dperf.users="${USERS}" \
+            -Dperf.duration="${DURATION}"
+
+      - name: Stop SUT
+        if: always()
+        run: |
+          if [ -f sut.pid ]; then kill -TERM "$(cat sut.pid)" || true; fi
+
+      - name: Upload SUT log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sut-log
+          path: sut.log
+          if-no-files-found: ignore
+
+      - name: Upload Gatling report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gatling-report
+          path: performance-tests/target/gatling
+          if-no-files-found: ignore
