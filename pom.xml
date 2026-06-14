@@ -40,7 +40,7 @@
 
         <!-- Mobile -->
         <appium-java-client.version>9.3.0</appium-java-client.version>
-        <selenium.version>4.27.0</selenium.version>
+        <selenium.version>4.44.0</selenium.version>
 
         <!-- Build -->
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
