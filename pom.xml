@@ -24,7 +24,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!-- BOMs -->
-        <spring-boot.version>3.4.1</spring-boot.version>
+        <spring-boot.version>4.0.6</spring-boot.version>
 
         <!-- Test libs -->
         <junit.version>5.11.4</junit.version>
